@@ -149,3 +149,10 @@ RETURN @OutputString
 
 END
 GO
+
+'''java
+terms.parallelStream() //Utilizes multi-core hardware
+                .flatMap(s -> Arrays.asList(s.split(" ")).stream())
+                .collect(Collectors.toConcurrentMap(w -> w.toLowerCase(), w -> 1, Integer::sum)) // Big O(n)
+                .forEach((s, integer) -> topOccurrence.add(new WordCount(s, integer)));
+'''
