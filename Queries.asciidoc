@@ -1,0 +1,115 @@
+----------------------------------------
+#Problem 1
++----+-------+
+| Id | Score |
++----+-------+
+-- 1
+
+SELECT
+  Score,
+  (SELECT count(distinct Score) FROM Scores WHERE Score >= s.Score) Rank
+FROM Scores s
+ORDER BY Score desc
+
+-- 2
+
+SELECT
+  Score,
+  (SELECT count(distinct Score) FROM Scores WHERE Score >= s.Score) Rank
+FROM Scores s
+ORDER BY Score desc
+
+----------------------------------------
+
+#Problem 3
+Id   | String
+--------------
+1     abc,def,ghi
+2     jkl,mno,pqr
+
+SELECT A.[id],  
+     Split.a.value('.', 'VARCHAR(100)') AS String  
+ FROM  (SELECT [id],  
+         CAST ('<M>' + REPLACE([string], ',', '</M><M>') + '</M>' AS XML) AS String  
+     FROM  TableA) AS A CROSS APPLY String.nodes ('/M') AS Split(a); 
+http://sqljason.com/2010/05/converting-single-comma-separated-row.html
+
+----------------------------------------
+
+#Problem 4
+SELECT DISTINCT BugDate = OpenDate,
+BugCount = (SELECT Count(*) 
+    FROM Bugs X
+    WHERE X.OpenDate <= B1.OpenDate
+    AND CloseDate >= B1.OpenDate )
+FROM Bugs B1
+UNION
+SELECT DISTINCT BugDate = CloseDate,
+BugCount = (SELECT Count(*) 
+    FROM Bugs X
+    WHERE X.OpenDate <= B2.CloseDate
+    AND CloseDate >= B2.CloseDate )
+FROM Bugs B2
+ORDER BY 1
+
+----------------------------------------
+
+#problem 2
+CREATE FUNCTION [dbo].[CapitalizeFirstLetter]
+(
+--string need to format
+@string VARCHAR(200)--increase the variable size depending on your needs.
+)
+RETURNS VARCHAR(200)
+AS
+
+BEGIN
+--Declare Variables
+DECLARE @Index INT,
+@ResultString VARCHAR(200)--result string size should equal to the @string variable size
+--Initialize the variables
+SET @Index = 1
+SET @ResultString = ''
+--Run the Loop until END of the string
+
+WHILE (@Index <LEN(@string)+1)
+BEGIN
+IF (@Index = 1)--first letter of the string
+BEGIN
+--make the first letter capital
+SET @ResultString =
+@ResultString + UPPER(SUBSTRING(@string, @Index, 1))
+SET @Index = @Index+ 1--increase the index
+END
+
+-- IF the previous character is space or '-' or next character is '-'
+
+ELSE IF ((SUBSTRING(@string, @Index-1, 1) =' 'or SUBSTRING(@string, @Index-1, 1) ='-' or SUBSTRING(@string, @Index+1, 1) ='-') and @Index+1 <> LEN(@string))
+BEGIN
+--make the letter capital
+SET
+@ResultString = @ResultString + UPPER(SUBSTRING(@string,@Index, 1))
+SET
+@Index = @Index +1--increase the index
+END
+ELSE-- all others
+BEGIN
+-- make the letter simple
+SET
+@ResultString = @ResultString + LOWER(SUBSTRING(@string,@Index, 1))
+SET
+@Index = @Index +1--incerase the index
+END
+END--END of the loop
+
+IF (@@ERROR
+<> 0)-- any error occur return the sEND string
+BEGIN
+SET
+@ResultString = @string
+END
+-- IF no error found return the new string
+RETURN @ResultString
+END
+
+--UPDATE [yourtable] SET word=dbo.CapitalizeFirstLetter([STRING TO GO HERE])
